@@ -1,173 +1,86 @@
-# E-commerce Orders Microservice
+# 🛒 E-commerce Orders Microservice
 
-Un microservicio de gestión de pedidos para una plataforma de e-commerce de alto tráfico, implementando arquitectura hexagonal con Spring Boot.
+Microservicio robusto para la gestión de pedidos en una plataforma de e-commerce de alto tráfico, implementado con **Arquitectura Hexagonal**, **Spring Boot 3.5** y **Java 17**.
 
-## Características
+---
 
-- Gestión completa del ciclo de vida de pedidos
-- Validación y reserva de inventario en tiempo real
-- Manejo de concurrencia con bloqueos optimistas
-- Autenticación y autorización con JWT
-- API REST versionada
-- Notificaciones asíncronas para cambios de estado
+## ✨ Características Principales
+* **Gestión de pedidos:** Creación, actualización y consulta con manejo de estados.
+* **Validación de inventario:** Reserva y liberación en tiempo real con concurrencia.
+* **Seguridad:** Autenticación JWT y autorización basada en roles (USER/ADMIN).
+* **Alta concurrencia:** Bloqueos optimistas para actualizaciones seguras.
+* **Arquitectura Hexagonal:** Separación total entre dominio, aplicación y adaptadores.
+* **Notificaciones:** Sistema de eventos asíncronos para cambios de estado.
 
-## Requisitos
+---
 
-- Java 17 o superior
-- Maven 3.6.3 o superior
-- PostgreSQL 13 o superior
+## 🛠️ Tecnologías Utilizadas
+* **Backend:** Java 17, Spring Boot 3.5, Spring Security (JWT).
+* **Persistencia:** Spring Data JPA, PostgreSQL 13+.
+* **Testing:** JUnit 5, Mockito, JaCoCo, Apache JMeter.
+* **Documentación:** OpenAPI/Swagger (en desarrollo).
 
-## Configuración
+---
 
-1. Clonar el repositorio:
-git clone https://github.com/tuusuario/orders-service.gitOpens in a new window; external.
+## 🚀 Configuración e Instalación
+
+### 1. Requisitos
+* Java 17 o superior.
+* Maven 3.6.3 o superior.
+* PostgreSQL 13 o superior (Crear DB: `CREATE DATABASE ecommerce_orders;`).
+
+### 2. Puesta en marcha (Clonar, Configurar y Ejecutar)
+Ejecuta el siguiente bloque de comandos en tu terminal:
+
+```bash
+# Clonar el proyecto
+git clone [https://github.com/Alejans/orders-service.git](https://github.com/Alejans/orders-service.git)
 cd orders-service
-2. Configurar la base de datos:
-- Crear una base de datos PostgreSQL llamada `ecommerce_orders`
-- Actualizar `src/main/resources/application.properties` con las credenciales correctas
-3. Compilar el proyecto:
+
+# NOTA: Antes de continuar, configura tu usuario y contraseña de DB en:
+# src/main/resources/application.properties
+
+# Compilar e instalar dependencias
 mvn clean install
-4. Ejecutar la aplicación:
+
+# Ejecutar el microservicio
 mvn spring-boot:run
+📑 API Endpoints
+Autenticación
+POST /api/v1/auth/login
 
-## API Endpoints
+JSON
+{
+  "username": "admin",
+  "password": "admin"
+}
+Gestión de Pedidos
+POST /api/v1/orders - Crear un nuevo pedido.
 
-### Autenticación
+GET /api/v1/orders/{id} - Obtener pedido por ID.
 
-- `POST /api/v1/auth/login`: Obtener token JWT
+GET /api/v1/orders?userId={userId} - Pedidos por usuario.
 
-### Pedidos
+GET /api/v1/orders/status/{status} - Pedidos por estado (PAID, CREATED, etc).
 
-- `POST /api/v1/orders`: Crear un nuevo pedido
-- `GET /api/v1/orders/{id}`: Obtener pedido por ID
-- `GET /api/v1/orders?userId={userId}`: Obtener pedidos por usuario
-- `GET /api/v1/orders/status/{status}`: Obtener pedidos por estado
-- `PUT /api/v1/orders/{id}/status?status={status}`: Actualizar estado del pedido
+PUT /api/v1/orders/{id}/status?status={s} - Actualizar estado (Solo ADMIN).
 
-## Seguridad
+Seguridad: Incluir encabezado Authorization: Bearer {token} en cada petición.
 
-La API está protegida con autenticación JWT. Para acceder a los endpoints protegidos:
+📐 Arquitectura Hexagonal
+Dominio: Modelos (Order, OrderItem), Eventos y Máquina de estados.
 
-1. Obtener token JWT usando el endpoint de login
-2. Incluir el token en el encabezado de las solicitudes:
-Authorization: Bearer {token}
-## Roles y Permisos
+Aplicación: Casos de uso (OrderService) y puertos de entrada/salida.
 
-- **USER**: Puede crear pedidos y ver sus propios pedidos
-- **ADMIN**: Puede realizar todas las operaciones, incluida la actualización de estados y consulta de todos los pedidos
+Adaptadores: * Entrada: REST Controllers, Event Handlers.
 
-## Pruebas
+Salida: JPA Repositories, Event Publishers.
 
-Para ejecutar las pruebas:
-mvn test
+🤝 Contribución
+Haz un Fork del proyecto.
 
-## Arquitectura
+Crea una rama: git checkout -b feature/amazing-feature.
 
-Este proyecto implementa una arquitectura hexagonal (puertos y adaptadores) con las siguientes capas:
+Haz Commit: git commit -m 'Add some amazing feature'.
 
-- **Dominio**: Entidades y lógica de negocio
-- **Aplicación**: Casos de uso e interfaces de puertos
-- **Adaptadores**: Implementaciones concretas (REST, persistencia, etc.)
-
-Diagrama de Arquitectura
-plaintext
-Copy
-+----------------------------------+
-|         Cliente (Frontend)       |
-+----------------------------------+
-              |
-              | HTTP/REST
-              v
-+----------------------------------+
-|     Orders Microservice          |
-|                                  |
-| +------------------------------+ |
-| |      Adaptadores de Entrada  | |
-| | (Controllers, Event Handlers)| |
-| +------------------------------+ |
-|              |                   |
-|              v                   |
-| +------------------------------+ |
-| |      Capa de Aplicación      | |
-| |     (Services, Use Cases)    | |
-| +------------------------------+ |
-|              |                   |
-|              v                   |
-| +------------------------------+ |
-| |       Capa de Dominio        | |
-| |  (Entities, Domain Logic)    | |
-| +------------------------------+ |
-|              |                   |
-|              v                   |
-| +------------------------------+ |
-| |    Adaptadores de Salida     | |
-| |(Repositories, Event Publishers)|
-| +------------------------------+ |
-+----------------------------------+
-       |                |
-       v                v
-+-------------+  +-------------+
-| Base de     |  | Sistemas    |
-| Datos       |  | Externos    |
-+-------------+  +-------------+
-Diagrama de Estados de Pedido
-
-+----------+     +-----------------+     +------+
-| CREATED  | --> | PAYMENT_PENDING | --> | PAID |
-+----------+     +-----------------+     +------+
-     |                   |                  |
-     v                   v                  v
-+----------+     +-----------------+     +----------+
-| CANCELLED| <-- | CANCELLED       | <-- | CANCELLED|
-+----------+     +-----------------+     +----------+
-                                           |
-                                           v
-                                      +------------+
-                                      | PROCESSING |
-                                      +------------+
-                                           |
-                                           v
-                                      +------------+     +------------+
-                                      | SHIPPED    | --> | DELIVERED  |
-                                      +------------+     +------------+
-                                           |
-                                           v
-                                      +------------+
-                                      | CANCELLED  |
-                                      +------------+
-Decisiones de Diseño
-Arquitectura Hexagonal
-Se eligió una arquitectura hexagonal para:
-
-Aislar la lógica de negocio de los detalles técnicos
-Facilitar las pruebas unitarias
-Permitir cambios en la infraestructura sin afectar el dominio
-Mejorar la mantenibilidad a largo plazo
-Manejo de Concurrencia
-Para gestionar la alta concurrencia se implementaron:
-
-Bloqueo optimista con versionado de entidades
-Transacciones para garantizar consistencia
-Eventos de dominio para procesamiento asíncrono
-Seguridad
-La seguridad se implementó mediante:
-
-Tokens JWT para autenticación stateless
-Autorización basada en roles
-Validación de entradas y salidas
-Monitoreo y Observabilidad
-Logs estructurados con niveles apropiados
-Información de contexto en cada operación
-Métricas de rendimiento y tasas de error
-Mejoras Futuras
-Implementación de Circuit Breaker para mejorar la resiliencia
-Caché distribuida para mejorar el rendimiento
-Implementación de CQRS para separar lecturas y escrituras
-Monitoreo avanzado con Prometheus y Grafana
-Contribución
-Fork del repositorio
-Crear una rama para tu característica (git checkout -b feature/amazing-feature)
-Commit de tus cambios (git commit -m 'Add some amazing feature')
-Push a la rama (git push origin feature/amazing-feature)
-Abrir un Pull Request
-
+Haz Push: git push origin feature/amazing-feature.
